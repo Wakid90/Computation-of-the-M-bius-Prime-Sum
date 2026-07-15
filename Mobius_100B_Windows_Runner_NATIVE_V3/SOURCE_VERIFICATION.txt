@@ -1,0 +1,18 @@
+The native std::thread implementation was tested against the prior OpenMP implementation on the continuation from N=10,000,000,000 to N=10,000,100,000.
+
+Both implementations produced exactly:
+N=10000100000
+p_N=252100427119
+M_N=-33392
+S_N=-8303752053747501
+Q_N=206082575185150508287907532640627
+E_N=125283177016633654648803975814313
+R_model=-0.741870298557641528
+R_empirical=-0.741870315310556472
+LIL_ratio=-0.252892677313361958
+
+The exact prime-gap/Abel identity passed for the block.
+
+
+Launcher correction v2:
+The Windows PowerShell 5.1 native-stderr behavior was reproduced from the submitted screenshot. The launcher now converts native output records to plain text without allowing normal progress output to trigger ErrorActionPreference=Stop. Normal C++ progress output was also moved to stdout. The post-build check now computes and verifies a real 100,000-index block instead of merely testing the already-complete base endpoint.
