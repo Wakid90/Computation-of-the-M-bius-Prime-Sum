@@ -1,0 +1,521 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\geometry{margin=1in}
+\hypersetup{
+  hidelinks,
+  pdftitle={The Mobius-Prime Sum: Prime-Gap Transference and Computation to 10^11},
+  pdfauthor={Muhamad Wakid},
+  pdfkeywords={Mobius function, Mertens function, prime-indexed sums, prime gaps, experimental mathematics}
+}
+\setlist{nosep}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\Mstar}{M^{\ast}}
+\newcommand{\DM}{\Delta_M}
+\newcommand{\RE}{R_E}
+\newcommand{\Rmod}{R_{\mathrm{mod}}}
+\newcommand{\cprob}{c_0}
+\DeclareMathOperator{\Var}{Var}
+
+\title{The M\"obius-Prime Sum: Prime-Gap Transference and Computation to $10^{11}$}
+\author{Muhamad Wakid}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $p_n$ be the $n$th prime and let
+\[
+ S(N)=\sum_{n\le N}\mu(n)p_n.
+\]
+This paper studies $S(N)$ through an exact prime-gap decomposition and a verified computation. The structural input is the monotone-cone form of Abel summation: for nonnegative nondecreasing weights, the exact endpoint and mass-normalized operator norms are given by backward partial sums. This identifies endpoint concentration as the obstruction to weighted M\"obius orthogonality from monotonicity alone. Applied to $a_n=p_n$, the identity gives
+\[
+ S(N)=\sum_{j=1}^N g_j\bigl(M(N)-M(j-1)\bigr),
+ \qquad g_1=2,\quad g_j=p_j-p_{j-1}.
+\]
+The computation exhaustively scans every index through $10^8$ and then continues by verified segmented blocks of length $2\times 10^7$ through $10^{11}$. The primary normalization is the realized squarefree quadratic energy
+\[
+ E_N=\sum_{n\le N}\mu(n)^2p_n^2,
+ \qquad \RE(N)=S(N)/\sqrt{E_N}.
+\]
+At $N=10^{11}$ the verified terminal values are
+\[
+\begin{aligned}
+ p_N&=2,760,727,302,517, & M(N)&=-87,856,\\
+ S(N)&=-232,607,877,294,603,985, & \RE(N)&=-0.5993596357.
+\end{aligned}
+\]
+The numerical part records exact extrema for the exhaustive range, retained checkpoint trajectories to $10^{11}$, large-block increment statistics, and prime-gap contribution diagnostics.
+\end{abstract}
+
+\noindent\textbf{Keywords.} M\"obius function; Mertens function; prime-indexed sums; prime gaps; Abel summation; monotone weights; experimental mathematics.
+
+\section{Introduction}
+
+Let
+\[
+ M(x)=\sum_{n\le x}\mu(n),
+ \qquad
+ \Mstar(N)=\max_{1\le m\le N}|M(m)|.
+\]
+The prime-indexed M\"obius sum
+\[
+ S(N)=\sum_{n\le N}\mu(n)p_n
+\]
+is a weighted Mertens sum with a natural arithmetic weight. Writing $g_1=2$ and $g_j=p_j-p_{j-1}$ for $j\ge2$, the basic identity of the paper is
+\begin{equation}\label{eq:intro-gap}
+ S(N)=\sum_{j=1}^{N} g_j\bigl(M(N)-M(j-1)\bigr).
+\end{equation}
+Thus $S(N)/p_N$ is a prime-gap-weighted average of backward Mertens increments. The identity is elementary, but it exposes a specific empirical question: how do prime gaps interact with the backward Mertens path in this prime-indexed sum?
+
+The transference mechanism behind \eqref{eq:intro-gap} is the exact geometry of nonnegative increasing weights. If $b_1,\ldots,b_N$ is any finite sequence and $T_j=\sum_{n=j}^{N}b_n$, then the extremal values over monotone weights are controlled exactly by the suffix sums $T_j$. For $b_n=\mu(n)$ this shows that monotonicity alone cannot force weighted orthogonality. Endpoint-concentrated weights can retain a single M\"obius value, while nonconcentrated weights are controlled by $a_N\Delta_M(N)/\sum_{n\le N}a_n$.
+
+The computational part is the main numerical contribution. Every index is scanned through $10^8$. From $10^8$ to $10^{11}$ the computation proceeds in verified blocks of length $2\times 10^7$, retaining cumulative states at each block end. The terminal $10^{11}$ run verifies $4,500$ blocks from the saved $10^{10}$ checkpoint, and the complete retained trajectory from $10^8$ to $10^{11}$ has $4,995$ block-end states. A search during revision found extensive prior computation of the ordinary Mertens function, including large-scale work of Odlyzko and te Riele, Del\'eglise and Rivat, Kotnik and van de Lune, Kuznetsov, and Hurst, but no prior published computation devoted to the specific sum $\sum_{n\le N}\mu(n)p_n$.
+
+\medskip
+\noindent\textbf{Scope.} The paper proves exact finite identities and reports a reproducible computation. It does not improve known bounds for $M(x)$, does not prove a deterministic central limit theorem or law of the iterated logarithm for $\mu(n)$, and does not obtain a new nonprincipal twist estimate. Bounds for $S(N)$ are inherited from known Mertens estimates. The independent model in Section 4 supplies only a comparison scale. Exact extrema are known only in the fully scanned range $N\le10^8$; beyond $10^8$ the retained data are block-end states.
+
+\section{Monotone-cone identities}
+
+The following remark records the finite-dimensional bounded-variation transference identity in the only general form needed for orientation.
+
+\begin{remark}[Variation-norm identity]\label{rem:vq}
+Let $P_m=\sum_{n=1}^m b_n$ and define
+\[
+ \|a\|_{V^q,N}=\left(|a_N|^q+\sum_{n=1}^{N-1}|a_{n+1}-a_n|^q\right)^{1/q},
+ \qquad 1\le q<\infty,
+\]
+with the usual maximum norm at $q=\infty$. Abel summation and finite-dimensional duality give
+\[
+ \sup_{a\ne0}\frac{\left|\sum_{n=1}^{N}b_na_n\right|}{\|a\|_{V^q,N}}
+ =\left\|(P_1,\ldots,P_N)\right\|_{\ell^{q'}}.
+\]
+For $q=1$ and $b_n=\mu(n)$ this gives the bounded-variation endpoint $\Mstar(N)$.
+\end{remark}
+
+For $1\le j\le N$, set
+\[
+ T_j=\sum_{n=j}^{N}b_n.
+\]
+
+\begin{theorem}[Exact monotone-cone identities]\label{thm:monotone}
+Let $b_1,\ldots,b_N\in\mathbb C$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Among nonnegative nondecreasing weights with $a_N=1$,
+\[
+ \sup_{0\le a_1\le\cdots\le a_N=1}
+ \left|\sum_{n=1}^{N}b_na_n\right|=\max_{1\le j\le N}|T_j|.
+\]
+\item Among nonnegative nondecreasing weights with total mass one,
+\[
+ \sup_{\substack{0\le a_1\le\cdots\le a_N\\ \sum_{n=1}^{N}a_n=1}}
+ \left|\sum_{n=1}^{N}b_na_n\right|=\max_{1\le j\le N}\frac{|T_j|}{N-j+1}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Put $a_0=0$ and $d_j=a_j-a_{j-1}\ge0$. Then
+\[
+ a_n=\sum_{j\le n}d_j,
+ \qquad
+ \sum_{n=1}^{N}b_na_n=\sum_{j=1}^{N}d_jT_j.
+\]
+If $a_N=1$, then $\sum_j d_j=1$, so the weighted sum is a convex combination of the points $T_j$. The maximum modulus is therefore $\max_j|T_j|$, attained by putting all mass at an index where $|T_j|$ is maximal.
+
+For the mass-normalized problem,
+\[
+ \sum_{n=1}^{N}a_n=\sum_{j=1}^{N}(N-j+1)d_j.
+\]
+Set $e_j=(N-j+1)d_j$. Then $e_j\ge0$, $\sum_je_j=1$, and
+\[
+ \sum_{n=1}^{N}b_na_n=\sum_{j=1}^{N}e_j\frac{T_j}{N-j+1}.
+\]
+The same convexity argument proves the second formula.
+\end{proof}
+
+For $b_n=\mu(n)$ define
+\[
+ \Delta_M(N)=\max_{0\le m<N}|M(N)-M(m)|.
+\]
+Theorem \ref{thm:monotone} gives
+\[
+ \sup_{0\le a_1\le\cdots\le a_N=1}
+ \left|\sum_{n\le N}\mu(n)a_n\right|=\Delta_M(N)
+\]
+and
+\[
+ \sup_{\substack{0\le a_1\le\cdots\le a_N\\ \sum_{n\le N}a_n=1}}
+ \left|\sum_{n\le N}\mu(n)a_n\right|
+ =\max_{0\le m<N}\frac{|M(N)-M(m)|}{N-m}.
+\]
+If $N$ is squarefree, the last maximum is $1$ by taking $m=N-1$. Monotonicity by itself therefore cannot imply uniform weighted M\"obius orthogonality.
+
+\begin{corollary}[Nonconcentration criterion]\label{cor:nonconcentration}
+Let $a_1\le\cdots\le a_N$ be nonnegative and put $A(N)=\sum_{n\le N}a_n$. Then
+\[
+ \left|\sum_{n\le N}\mu(n)a_n\right|\le a_N\Delta_M(N),
+ \qquad
+ \frac{\left|\sum_{n\le N}\mu(n)a_n\right|}{A(N)}
+ \le \frac{a_N}{A(N)}\Delta_M(N).
+\]
+Consequently, any family with $a_N\Delta_M(N)/A(N)\to0$ is orthogonal to $\mu$ after normalization by total mass.
+\end{corollary}
+
+If $a_n\sim n^\alpha(\log n)^\beta$ with $\alpha>0$, then Karamata's theorem gives $A(N)\sim Na_N/(\alpha+1)$, and Corollary \ref{cor:nonconcentration} gives
+\[
+ \frac{\left|\sum_{n\le N}\mu(n)a_n\right|}{A(N)}\ll\frac{\Mstar(N)}{N}.
+\]
+The prime number theorem, equivalently $M(x)=o(x)$, gives weighted orthogonality for such weights.
+
+\section{The prime weight}
+
+For $S(N)=\sum_{n\le N}\mu(n)p_n$, write $g_1=2$ and $g_j=p_j-p_{j-1}$ for $j\ge2$. Since $p_n=\sum_{j\le n}g_j$, finite summation gives
+\begin{equation}\label{eq:gap-decomp}
+ S(N)=\sum_{j=1}^{N}g_j\bigl(M(N)-M(j-1)\bigr).
+\end{equation}
+Therefore
+\[
+ \frac{S(N)}{p_N}
+ =\sum_{j=1}^{N}\frac{g_j}{p_N}\bigl(M(N)-M(j-1)\bigr),
+\]
+so $S(N)/p_N$ is a convex combination of backward Mertens increments. Also
+\[
+ \frac{S(N)}{\sum_{n\le N}p_n}
+ =\sum_{j=1}^{N}\frac{(N-j+1)g_j}{\sum_{n\le N}p_n}
+ \frac{M(N)-M(j-1)}{N-j+1}.
+\]
+In particular,
+\begin{equation}\label{eq:gap-bounds}
+ |S(N)|\le p_N\Delta_M(N),
+ \qquad
+ \frac{|S(N)|}{\sum_{n\le N}p_n}
+ \le \max_{0\le m<N}\frac{|M(N)-M(m)|}{N-m}.
+\end{equation}
+
+A classical consequence of the Korobov-Vinogradov zero-free region is that, for some $c>0$,
+\[
+ M(x)\ll x\exp\left[-c(\log x)^{3/5}(\log\log x)^{-1/5}\right].
+\]
+Combining this with \eqref{eq:gap-bounds}, $p_N\asymp N\log N$, and $\sum_{n\le N}p_n\sim N^2\log N/2$ gives
+\[
+ S(N)\ll N^2\log N\exp\left[-c(\log N)^{3/5}(\log\log N)^{-1/5}\right]
+\]
+and
+\[
+ \frac{S(N)}{\sum_{n\le N}p_n}
+ \ll \exp\left[-c(\log N)^{3/5}(\log\log N)^{-1/5}\right].
+\]
+Under the Riemann hypothesis, $M(x)=O_\varepsilon(x^{1/2+\varepsilon})$ gives
+\[
+ S(N)=O_\varepsilon(N^{3/2+\varepsilon}),
+ \qquad
+ \frac{S(N)}{\sum_{n\le N}p_n}=O_\varepsilon(N^{-1/2+\varepsilon}).
+\]
+Soundararajan's conditional subpower estimate gives the corresponding stronger inherited bound.
+
+\section{Normalization}
+
+The computation uses the realized squarefree quadratic energy
+\[
+ E_N=\sum_{n\le N}\mu(n)^2p_n^2
+\]
+as the primary normalizer and defines
+\[
+ \RE(N)=\frac{S(N)}{\sqrt{E_N}}.
+\]
+This is a self-normalized deterministic statistic. It uses the exact support of the sum rather than replacing $\mu(n)^2$ by its natural density.
+
+For comparison, put
+\[
+ Q_N=\sum_{n\le N}p_n^2,
+ \qquad
+ \cprob=\frac6{\pi^2},
+ \qquad
+ \Rmod(N)=\frac{S(N)}{\sqrt{\cprob Q_N}}.
+\]
+The density model has independent variables $X_n$ with
+\[
+ \mathbb P(X_n=1)=\mathbb P(X_n=-1)=\frac3{\pi^2},
+ \qquad
+ \mathbb P(X_n=0)=1-\frac6{\pi^2}.
+\]
+Then $\Var(\sum_{n\le N}X_np_n)=\cprob Q_N$, and
+\[
+ Q_N\sim \frac13N^3(\log N)^2.
+\]
+The associated iterated-logarithm comparison scale is
+\[
+ \sqrt{2\log\log(\cprob Q_N)}.
+\]
+The tables below report the self-normalized LIL ratio
+\[
+ \frac{\RE(N)}{\sqrt{2\log\log E_N}},
+\]
+which is numerically indistinguishable from the model version at the displayed precision.
+
+\section{Computation}
+
+The exhaustive $10^8$ computation uses a linear sieve for $\mu(n)$, an odd-only Eratosthenes sieve for the first $10^8$ primes, and a single streaming pass for $S(N)$, $Q_N$, $E_N$, exact decade extrema, block increments, and prime-gap contribution bins. Signed 64-bit arithmetic suffices for $S(N)$ through $10^8$; $Q_N$, $E_N$, and the gap-identity checks use signed 128-bit arithmetic.
+
+The segmented extension starts from the exact $N=10^8$ state and advances by blocks of length $2\times10^7$ through $10^{11}$. Each block stores
+\[
+ N,\ p_N,\ M(N),\ S(N),\ Q_N,\ E_N,
+\]
+together with $\RE(N)$, $\Rmod(N)$, the block increment, and the identity-verification flag. The terminal run from $10^{10}$ to $10^{11}$ verified $4,500$ blocks and took $1191.8791062$ seconds on the recorded 24-thread Windows host. The complete retained trajectory from $10^8$ to $10^{11}$ contains $4,995$ verified block-end states.
+
+The prime-gap identity \eqref{eq:gap-decomp} is checked at every retained segmented block by independently accumulating the gap side and comparing it exactly with the corresponding change in $S$. The final uploaded checksum for the $10^{11}$ summary is
+\[
+ \texttt{ee851f175451992b9195928ffe1629a41bb61d183f69d09cf3c4aaca6973db33}.
+\]
+
+\begin{table}[H]
+\centering
+\small
+\caption{Terminal values. The primary normalization is $\RE=S/\sqrt{E_N}$.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{r r r r r r r}
+\toprule
+$N$ & $p_N$ & $M(N)$ & $S(N)$ & $\RE(N)$ & $\Rmod(N)$ & LIL ratio \\
+\midrule
+$10^8$ & 2,038,074,743 & 1,928 & 3,665,676,303,537 & 0.406505509 & 0.406505362 & 0.142154464 \\
+$10^9$ & 22,801,763,489 & -222 & -17,222,556,100,223 & -0.053879510 & -0.053879511 & -0.018586545 \\
+$10^{10}$ & 252,097,800,623 & -33,722 & -8,386,944,779,649,525 & -0.749314436 & -0.749314422 & -0.255430287 \\
+$10^{11}$ & 2,760,727,302,517 & -87,856 & -232,607,877,294,603,985 & -0.599359636 & -0.599359636 & -0.202171644 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:terminal}
+\end{table}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Quadratic energies at the terminal powers of ten.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{r r r}
+\toprule
+$N$ & $Q_N=\sum_{n\le N}p_n^2$ & $E_N=\sum_{n\le N}\mu(n)^2p_n^2$ \\
+\midrule
+$10^8$ & 133,759,354,162,117,403,400,944,283 & 81,315,877,574,372,212,450,492,305 \\
+$10^9$ & 168,072,405,102,068,540,986,037,048,787 & 102,175,775,976,480,577,019,663,182,543 \\
+$10^{10}$ & 206,076,219,788,796,447,007,218,742,841,043 & 125,279,314,460,949,110,506,411,028,665,521 \\
+$10^{11}$ & 247,754,953,701,579,144,582,110,673,365,391,267 & 150,616,951,314,730,861,108,126,385,066,581,451 \\
+\bottomrule
+\end{tabular}%
+}
+\label{tab:energy}
+\end{table}
+
+\section{Empirical findings}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{mobius_prime_100b_self_normalized.pdf}
+\caption{The self-normalized statistic $\RE(N)=S(N)/\sqrt{E_N}$. The line through $10^8$ uses logarithmically spaced samples from an exhaustive scan. The later line uses exact block-end states retained every $2\times10^7$ indices. The marked extrema are exact only in the exhaustive range $N\le10^8$.}
+\label{fig:self-normalized}
+\end{figure}
+
+The exact $\RE$ extrema in complete decades up to $10^8$ are shown in Table \ref{tab:extrema}. The global maximum in this range is $1.0959992058$ at $N=221$, and the global minimum is $-1.0428958992$ at $N=59577$.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Exact extrema of $\RE(N)$ in complete decades through the exhaustive range.}
+\begin{tabular}{r r r r r r}
+\toprule
+Range & $N_{\min}$ & Minimum & $N_{\max}$ & Maximum \\
+\midrule
+$10$-$99$ & 13 & -0.999512 & 95 & 0.936887 \\
+$10^2$-$999$ & 199 & -0.983404 & 221 & 1.095999 \\
+$10^3$-$9,999$ & 2,803 & -1.005341 & 3,295 & 1.017350 \\
+$10^4$-$99,999$ & 59,577 & -1.042896 & 48,433 & 1.018592 \\
+$10^5$-$999,999$ & 355,733 & -0.964541 & 300,551 & 0.990793 \\
+$10^6$-$9,999,999$ & 7,109,110 & -0.946797 & 1,066,854 & 0.950346 \\
+$10^7$-$99,999,999$ & 30,919,091 & -1.042427 & 35,249,217 & 0.970527 \\
+\bottomrule
+\end{tabular}
+\label{tab:extrema}
+\end{table}
+
+For the retained large blocks $a<n\le b$, define
+\[
+ Z_E(a,b)=\frac{S(b)-S(a)}{\sqrt{E_b-E_a}}.
+\]
+Across the $4,995$ retained blocks of length $2\times10^7$ between $10^8$ and $10^{11}$, the mean is $-0.005135$, the variance is $0.954596$, the skewness is $0.008728$, the kurtosis is $2.966850$, and the Kolmogorov distance from the standard normal distribution is $0.013713$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{mobius_prime_100b_block_histogram_revised.pdf}
+\caption{Histogram of the self-normalized increments $Z_E(a,b)$ for retained blocks of length $2\times10^7$ from $10^8$ to $10^{11}$, compared with the standard normal density.}
+\label{fig:block-hist}
+\end{figure}
+
+At $N=10^{11}$ the terminal prime-gap decomposition was partitioned by gap size. Table \ref{tab:gapbins} is an exact decomposition of the retained terminal identity. It is descriptive: no independent-observation standard error is attached, because both prime gaps and Mertens increments are serially dependent.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Prime-gap decomposition at $N=10^{11}$.}
+\begin{tabular}{r r r r r}
+\toprule
+Gap bin & Count & Gap-mass share & $S(N)$ share & Relative factor \\
+\midrule
+1-2 & 4,789,919,655 & 0.003470 & 0.003481 & 1.003212 \\
+3-4 & 4,790,018,492 & 0.006940 & 0.006962 & 1.003208 \\
+5-8 & 12,882,516,471 & 0.030937 & 0.031030 & 1.003024 \\
+9-16 & 19,612,350,705 & 0.088883 & 0.089121 & 1.002678 \\
+17-32 & 28,043,231,215 & 0.244376 & 0.244830 & 1.001859 \\
+33-64 & 21,488,773,182 & 0.355765 & 0.355855 & 1.000251 \\
+65-128 & 7,810,788,609 & 0.237392 & 0.236745 & 0.997275 \\
+$>128$ & 582,401,671 & 0.032236 & 0.031975 & 0.991880 \\
+\bottomrule
+\end{tabular}
+\label{tab:gapbins}
+\end{table}
+
+The prime-gap identity also allows a direct gap-Mertens correlation diagnostic. At $N=10^8$, an exact index-level scan gives
+\[
+ \operatorname{Corr}\bigl(g_j,M(N)-M(j-1)\bigr)=-0.0062884422
+\]
+and
+\[
+ \operatorname{Corr}\left(g_j,\frac{M(N)-M(j-1)}{\sqrt{N-j+1}}\right)=0.0132066066.
+\]
+At the retained checkpoint scale through $10^{11}$, the correlation between block gap mass and the realized block increment $\Delta S$ is $-0.008440$ by Pearson correlation and $-0.012893$ by Spearman correlation. After dividing block gap mass by $\log N$ at the block midpoint, the corresponding correlations with $\Delta S$ are $0.007331$ and $0.011254$. These values show no visible linear relation between coarse gap mass and the realized block contribution at the retained resolution.
+
+\section{Weighted Dirichlet series}
+
+Let $a_n>0$ be eventually nondecreasing and suppose
+\[
+ a_n\sim n^\alpha(\log n)^\beta,
+ \qquad \alpha>0,
+ \quad \beta\in\mathbb R.
+\]
+Consider
+\[
+ F_a(s)=\sum_{n=1}^{\infty}\frac{\mu(n)a_n}{n^s}.
+\]
+
+\begin{theorem}[Abscissae and boundary convergence]\label{thm:dirichlet}
+The abscissa of absolute convergence of $F_a$ is $\alpha+1$. More precisely, absolute convergence holds for $\Re s>\alpha+1$ and fails for $\Re s<\alpha+1$. On the boundary $\Re s=\alpha+1$, absolute convergence holds exactly when $\beta<-1$ and fails when $\beta\ge -1$.
+
+Unconditionally, $F_a(s)$ converges for every $s$ with $\Re s\ge\alpha+1$. Assuming the Riemann hypothesis, $F_a(s)$ converges for every $s$ with $\Re s>\alpha+1/2$.
+\end{theorem}
+
+\begin{proof}
+Since $|\mu(n)|\le1$ and $a_n\asymp n^\alpha(\log n)^\beta$, absolute convergence holds for $\Re s>\alpha+1$. For $\sigma<\alpha+1$, the squarefree terms are comparable to $n^{\alpha-\sigma}(\log n)^\beta$, and the positive density of squarefree integers gives divergence. At $\sigma=\alpha+1$, comparison with $\sum \mu(n)^2(\log n)^\beta/n$ gives the stated boundary criterion.
+
+Let
+\[
+ A_\mu(x)=\sum_{n\le x}\mu(n)a_n.
+\]
+The nonconcentration estimate and the Korobov-Vinogradov bound give
+\[
+ A_\mu(x)\ll x^{\alpha+1}(\log x)^\beta
+ \exp\left[-c(\log x)^{3/5}(\log\log x)^{-1/5}\right].
+\]
+Partial summation gives convergence on $\Re s=\alpha+1$, because the exponential decay dominates every fixed power of $\log x$. The open half-plane to the right follows immediately.
+
+Under RH, $M(x)=O_\varepsilon(x^{1/2+\varepsilon})$ gives
+\[
+ A_\mu(x)=O_\varepsilon\left(x^{\alpha+1/2+\varepsilon}(\log x)^\beta\right).
+\]
+Partial summation gives convergence for $\Re s>\alpha+1/2$.
+\end{proof}
+
+For $a_n=p_n^k$ with fixed integer $k\ge1$, this yields absolute abscissa $k+1$, unconditional convergence for $\Re s\ge k+1$, and RH convergence for $\Re s>k+1/2$.
+
+\section{Open questions}
+
+\begin{question}
+Can one prove a nontrivial deterministic estimate for $S(N)=\sum_{n\le N}\mu(n)p_n$ that uses correlations between prime gaps and backward Mertens increments, rather than only bounding every backward increment by $\Delta_M(N)$?
+\end{question}
+
+\begin{question}
+Do the self-normalized statistics $\RE(N)$ have deterministic limiting distribution behavior along natural subsequences, or are the finite-range Gaussian comparisons only numerical artifacts?
+\end{question}
+
+\begin{question}
+For a fixed nonprincipal Dirichlet character $\chi$, is
+\[
+ \sum_{n\le N}\mu(n)p_n\chi(p_n)=O_{\chi,\varepsilon}(N^{3/2+\varepsilon})
+\]
+valid for every $\varepsilon>0$?
+\end{question}
+
+The standard Abel-summation reduction for the last question assumes square-root cancellation in restricted sums
+\[
+ \sum_{\substack{n\le N\\ p_n\equiv a\ (q)}}\mu(n),
+\]
+which is already the difficult arithmetic input. The twist problem is therefore left as an open problem, not as a consequence of the transference identities.
+
+\begin{thebibliography}{99}
+
+\bibitem{BGT}
+N. H. Bingham, C. M. Goldie, and J. L. Teugels, \emph{Regular Variation}, Cambridge University Press, 1987.
+
+\bibitem{BSZ}
+J. Bourgain, P. Sarnak, and T. Ziegler, Disjointness of M\"obius from horocycle flows, \emph{From Fourier Analysis and Number Theory to Radon Transforms and Geometry}, Springer, 2013, 67-83.
+
+\bibitem{DelRiv}
+M. Del\'eglise and J. Rivat, Computing the summation of the M\"obius function, \emph{Experimental Mathematics} 5 (1996), 291-295.
+
+\bibitem{Hurst2016}
+G. Hurst, Computations of the Mertens function and improved bounds on the Mertens conjecture, arXiv:1610.08551, 2016.
+
+\bibitem{Hurst2026}
+G. Hurst, Practical computations of the Mertens function: $M(10^{24})$ and $M(10^{25})$, arXiv:2607.07566, 2026.
+
+\bibitem{KP}
+J. Kaczorowski and A. Perelli, The standard twist of $L$-functions revisited, arXiv:1911.10497, 2019.
+
+\bibitem{Kotnik}
+T. Kotnik and J. van de Lune, Further systematic computations on the summatory function of the M\"obius function, \emph{Experimental Mathematics} 13 (2004), 229-232.
+
+\bibitem{Kuznetsov}
+E. Kuznetsov, Computing the Mertens function on a GPU, arXiv:1108.0135, 2011.
+
+\bibitem{MR}
+K. Matom\"aki and M. Radziwi\l\l, Multiplicative functions in short intervals, \emph{Annals of Mathematics} 183 (2016), 1015-1056.
+
+\bibitem{MRT}
+K. Matom\"aki, M. Radziwi\l\l, and T. Tao, An averaged form of Chowla's conjecture, \emph{Algebra and Number Theory} 9 (2015), 2167-2196.
+
+\bibitem{MV}
+H. L. Montgomery and R. C. Vaughan, \emph{Multiplicative Number Theory I: Classical Theory}, Cambridge University Press, 2007.
+
+\bibitem{Ng}
+N. Ng, The distribution of the summatory function of the M\"obius function, \emph{Proceedings of the London Mathematical Society} 89 (2004), 361-389.
+
+\bibitem{OdTe}
+A. M. Odlyzko and H. J. J. te Riele, Disproof of the Mertens conjecture, \emph{Journal f\"ur die reine und angewandte Mathematik} 357 (1985), 138-160.
+
+\bibitem{Sarnak}
+P. Sarnak, Three lectures on the M\"obius function, randomness and dynamics, 2010.
+
+\bibitem{Sound}
+K. Soundararajan, Partial sums of the M\"obius function, \emph{Journal f\"ur die reine und angewandte Mathematik} 631 (2009), 141-152.
+
+\bibitem{Walfisz}
+A. Walfisz, \emph{Weylsche Exponentialsummen in der neueren Zahlentheorie}, Mathematische Forschungsberichte XV, Deutscher Verlag der Wissenschaften, Berlin, 1963.
+
+\end{thebibliography}
+
+\end{document}
